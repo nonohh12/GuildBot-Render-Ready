@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TZR PAPA • Guild Bot</title>
+<link rel="icon" href="/assets/156.png">
+<style>
+:root{
+  --bg:#07040f;--panel:#110a20;--card:rgba(24,14,46,.72);--line:rgba(168,85,247,.22);
+  --text:#f5f0ff;--muted:#9d8cc4;--purple:#a855f7;--violet:#7c3aed;--pink:#ec4899;
+  --green:#34d399;--yellow:#fbbf24;--red:#f43f5e;--blue:#38bdf8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:
+  radial-gradient(900px 500px at 0% -10%,rgba(124,58,237,.35),transparent 60%),
+  radial-gradient(800px 500px at 110% 0%,rgba(236,72,153,.22),transparent 55%),var(--bg);
+  color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100%}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;color:#fff;border-radius:12px;padding:10px 16px;font-weight:600;background:linear-gradient(135deg,var(--purple),var(--violet));box-shadow:0 8px 22px rgba(124,58,237,.35);transition:transform .12s,filter .2s}
+button:hover{filter:brightness(1.1)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:not-allowed;filter:none}
+button.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);box-shadow:none}
+button.danger{background:linear-gradient(135deg,#f43f5e,#be123c);box-shadow:0 8px 22px rgba(244,63,94,.3)}
+button.sm{padding:6px 11px;font-size:12px;border-radius:9px}
+input,select{width:100%;background:rgba(7,4,15,.7);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none;transition:border .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 4px rgba(168,85,247,.15)}
+select option{background:#110a20}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.3px}
+
+/* ---------- LOGIN ---------- */
+#auth{position:fixed;inset:0;display:none;place-items:center;padding:20px;z-index:100;
+  background:radial-gradient(700px 400px at 50% 0%,rgba(168,85,247,.35),transparent 70%),rgba(7,4,15,.96)}
+#auth.show{display:grid}
+.login{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:34px 28px;box-shadow:0 30px 80px rgba(0,0,0,.6);backdrop-filter:blur(14px);text-align:center;animation:rise .5s ease}
+.login img{width:104px;height:104px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(192,132,252,.35),0 0 40px rgba(168,85,247,.6)}
+.login h1{margin:18px 0 2px;font-size:22px;letter-spacing:.5px;background:linear-gradient(90deg,#fff,#e9d5ff,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login .tag{font-size:11px;letter-spacing:3px;color:var(--pink);font-weight:700;margin-bottom:22px}
+.login form{text-align:left;display:grid;gap:14px}
+.login button[type=submit]{width:100%;padding:13px;font-size:15px;margin-top:4px}
+.login .err{color:#fda4af;font-size:13px;min-height:18px;margin-top:6px}
+.login .foot{margin-top:18px;font-size:12px;color:var(--muted)}
+.login .foot a{color:var(--blue);text-decoration:none;font-weight:600}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- APP ---------- */
+#app{display:block;max-width:1320px;margin:0 auto;padding:18px 18px 40px}
+#app{animation:rise .4s ease}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 4px 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:50px;height:50px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(192,132,252,.3),0 0 20px rgba(168,85,247,.45)}
+.brand h1{margin:0;font-size:18px;letter-spacing:.4px}
+.brand p{margin:0;font-size:11px;color:var(--pink);letter-spacing:2.5px;font-weight:700}
+.hright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.pill.off{color:#fda4af}.pill.off .dot{background:var(--red);box-shadow:0 0 10px var(--red)}
+.tg{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#fff;font-weight:700;font-size:12px;padding:8px 14px;border-radius:999px;background:linear-gradient(135deg,#2aabee,#1d6fa5);box-shadow:0 6px 18px rgba(42,171,238,.3)}
+.iconbtn{width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:15px}
+
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(10px);min-width:0}
+.stat{position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.35),transparent 70%)}
+.stat .label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.stat .value{font-size:26px;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.stat .sub{color:var(--muted);font-size:12px;margin-top:2px}
+
+.banner{display:none;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;border-color:rgba(236,72,153,.4)}
+.banner.show{display:flex}
+.banner .bar{flex:1;min-width:160px;height:8px;background:rgba(0,0,0,.4);border-radius:99px;overflow:hidden}
+.banner .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .4s}
+
+.tabs{display:inline-flex;gap:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:16px;overflow-x:auto;max-width:100%}
+.tab{background:none;box-shadow:none;color:var(--muted);padding:9px 16px;border-radius:10px;font-weight:600;font-size:13px;white-space:nowrap}
+.tab:hover{filter:none;color:#fff}
+.tab.active{background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.35)}
+.panel{display:none}.panel.active{display:block;animation:rise .3s ease}
+
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.stack{display:grid;gap:14px}
+h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700}
+.muted{color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+
+.table-wrap{overflow:auto;border-radius:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;background:rgba(7,4,15,.6);font-weight:700}
+tr:hover td{background:rgba(168,85,247,.05)}
+tr:last-child td{border-bottom:0}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.b-run{background:rgba(52,211,153,.14);color:var(--green)}
+.b-pause{background:rgba(251,191,36,.14);color:var(--yellow)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+
+.squads{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.squad h3{margin:0;font-size:16px;overflow-wrap:anywhere}
+.squad .meta{color:var(--muted);font-size:12px;margin-top:2px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.kv div{background:rgba(7,4,15,.55);border:1px solid rgba(255,255,255,.04);border-radius:12px;padding:9px 11px}
+.kv b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.kv span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+
+.seg{display:inline-flex;gap:4px;background:rgba(7,4,15,.6);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{background:none;box-shadow:none;padding:7px 12px;color:var(--muted);font-size:12px;border-radius:9px}
+.seg button.on{background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff}
+.logs{height:62vh;min-height:300px;overflow:auto;background:rgba(4,2,10,.8);border:1px solid var(--line);border-radius:14px;padding:12px;font:12px/1.75 ui-monospace,Menlo,Consolas,monospace}
+.log{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.04);overflow-wrap:anywhere}
+.log .t{color:#6e5b96;margin-right:8px}
+.log.success{color:#6ee7b7}.log.warning{color:#fcd34d}.log.error{color:#fda4af}.log.info{color:#c4b5fd}
+
+.toast-wrap{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:200;max-width:calc(100vw - 32px)}
+.toast{background:#1a1030;border:1px solid var(--line);border-left:4px solid var(--purple);padding:11px 15px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:rise .25s ease;font-size:13px}
+.toast.ok{border-left-color:var(--green)}.toast.err{border-left-color:var(--red)}
+
+/* music: small round toggle in header */
+.music-btn{background:rgba(255,255,255,.05);border:1px solid var(--line);box-shadow:none;color:var(--text)}
+.music-btn.on{background:linear-gradient(135deg,var(--purple),var(--violet));box-shadow:0 0 18px rgba(168,85,247,.5);border-color:transparent}
+
+footer{margin-top:24px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* ---- shell: sidebar + content ---- */
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}
+.side{position:sticky;top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;backdrop-filter:blur(10px)}
+.side .tabs{display:flex;flex-direction:column;gap:4px;background:none;border:0;padding:0;margin:0;overflow:visible}
+.side .tab{text-align:left;padding:11px 13px;border-radius:12px}
+.ghero{padding:22px;background:linear-gradient(135deg,rgba(124,58,237,.38),rgba(24,14,46,.92))}
+.gtop{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.gav{position:relative;width:80px;height:80px;border-radius:22px;display:grid;place-items:center;font-size:30px;font-weight:800;background:linear-gradient(135deg,var(--purple),var(--pink));box-shadow:0 10px 30px rgba(168,85,247,.45);flex:0 0 auto;color:#fff}
+.glv{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;background:#0b0616;border:1px solid var(--line);padding:2px 9px;border-radius:999px;white-space:nowrap;color:var(--blue)}
+.ginfo{min-width:0;flex:1}
+.gname{margin:0;font-size:22px;overflow-wrap:anywhere}
+.gmeta{color:var(--muted);font-size:12px;margin-top:4px}
+.gslogan{color:#e9d5ff;font-size:13px;margin-top:6px;font-style:italic;overflow-wrap:anywhere}
+.gstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.gstats div{background:rgba(7,4,15,.55);border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:12px 14px}
+.gstats span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.gstats b{display:block;font-size:18px;margin-top:4px;font-variant-numeric:tabular-nums}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.mcard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}
+.mcard.bot{border-color:rgba(52,211,153,.55);box-shadow:0 0 18px rgba(52,211,153,.12)}
+.mcard.cap{border-color:rgba(251,191,36,.6)}
+.mav{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;flex:0 0 auto;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mi{min-width:0;flex:1;display:flex;flex-direction:column}
+.mi b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.muid{font-size:11px;color:var(--muted)}
+.ml{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.lvl{font-size:11px;font-weight:700;color:var(--blue)}
+.role{font-size:9px;font-weight:800;letter-spacing:.8px;padding:2px 7px;border-radius:999px;background:rgba(251,191,36,.15);color:var(--yellow);white-space:nowrap}
+.role.bot{background:rgba(52,211,153,.15);color:var(--green)}
+.mglory{font-size:10px;color:var(--muted);text-align:right;white-space:nowrap}
+.mglory b{color:var(--text);font-size:13px;display:block}
+.gav{overflow:visible}
+.gav .gimg,.mav .mimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.gav .gimg{position:absolute}
+.cam{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;padding:0;font-size:12px;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.mav{position:relative;overflow:hidden;cursor:pointer}
+.mav:hover::after{content:"✎";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);font-size:16px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;padding:8px}.side .tabs{flex-direction:row;overflow-x:auto}.side .tab{white-space:nowrap}}
+@media(max-width:560px){.gstats{grid-template-columns:repeat(2,1fr)}.gav{width:64px;height:64px;font-size:24px}}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:560px){
+  #app{padding:12px 12px 32px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat .value{font-size:20px}
+  .kv{grid-template-columns:1fr 1fr}
+  .login{padding:28px 20px}
+  .brand p{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="brand">
+      <img src="/assets/156.png" alt="TZR PAPA">
+      <div><h1>TZR GUILD GLORY BOT</h1><p>CONTROL CENTER</p></div>
+    </div>
+    <div class="hright">
+      <span class="pill" id="conn"><span class="dot"></span><span id="conn-text">Connecting…</span></span>
+      <span class="pill" id="clock">--:--:--</span>
+      <button class="ghost iconbtn music-btn" id="m-btn" title="Background music">♪</button>
+      <a class="tg" href="https://t.me/+kkpG91DKr6wwNGNl" target="_blank" rel="noopener noreferrer">✈ Telegram</a>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="card stat"><div class="label">Accounts</div><div class="value" id="st-accounts">0</div><div class="sub" id="st-online">0 online</div></div>
+    <div class="card stat"><div class="label">Active matches</div><div class="value" id="st-active">0</div><div class="sub">running now</div></div>
+    <div class="card stat"><div class="label">Matches</div><div class="value" id="st-started">0</div><div class="sub" id="st-matchesph">0 / hr</div></div>
+    <div class="card stat"><div class="label">EXP gained</div><div class="value" id="st-exp">0</div><div class="sub">total</div></div>
+    <div class="card stat"><div class="label">EXP / hour</div><div class="value" id="st-exph">0</div><div class="sub">average</div></div>
+    <div class="card stat"><div class="label">Uptime</div><div class="value" id="st-uptime">—</div><div class="sub">since start</div></div>
+  </section>
+
+  <div class="card banner" id="creating">
+    <b>⏳ Creating accounts</b>
+    <span class="muted" id="creating-msg"></span>
+    <div class="bar"><i id="cr-bar"></i></div>
+  </div>
+
+  <div class="shell">
+  <aside class="side">
+  <nav class="tabs">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="accounts">Accounts</button>
+    <button class="tab" data-tab="squads">Squads</button>
+    <button class="tab" data-tab="guild">Guild Info</button>
+    <button class="tab" data-tab="logs">Logs</button>
+  </nav>
+  </aside>
+  <main class="main">
+
+  <!-- OVERVIEW -->
+  <section class="panel active" id="p-overview">
+    <div class="grid2">
+      <div class="card">
+        <h2>Squads <button class="ghost sm" data-tab-go="squads">Manage →</button></h2>
+        <div class="squads" id="ov-squads"></div>
+      </div>
+      <div class="card">
+        <h2>Live logs <button class="ghost sm" data-tab-go="logs">Open →</button></h2>
+        <div class="logs" id="ov-logs" style="height:360px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCOUNTS -->
+  <section class="panel" id="p-accounts">
+    <div class="stack">
+      <div class="card">
+        <h2>Add account</h2>
+        <form class="form" id="add-form">
+          <div><label for="a-uid">UID</label><input id="a-uid" required autocomplete="off" placeholder="Account UID"></div>
+          <div><label for="a-pass">PASSWORD</label><input id="a-pass" type="password" required autocomplete="new-password" placeholder="Password"></div>
+          <div><button type="submit">+ Add account</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>
+          <span>Accounts <span class="muted" id="acc-count"></span></span>
+          <span class="toolbar">
+            <input id="acc-search" placeholder="Search UID or name" style="width:230px">
+            <button class="ghost sm" data-act="pause-all">Pause / resume all</button>
+          </span>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>UID</th><th>Name</th><th>Level</th><th>EXP</th><th>Matches</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="acc-rows"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SQUADS -->
+  <section class="panel" id="p-squads">
+    <div class="stack">
+      <div class="card">
+        <h2>Launch bots</h2>
+        <form class="form" id="launch-form">
+          <div>
+            <label for="l-mode">MODE</label>
+            <select id="l-mode">
+              <option value="4">Create 4 accounts (1 squad)</option>
+              <option value="8">Create 8 accounts (2 squads)</option>
+              <option value="existing">Start saved accounts</option>
+            </select>
+          </div>
+          <div>
+            <label for="l-region">REGION</label>
+            <select id="l-region">
+              <option>BD</option><option>IND</option><option>ME</option><option>ID</option><option>VN</option>
+              <option>TH</option><option>PK</option><option>BR</option><option>RU</option><option>SAC</option>
+              <option>SG</option><option>TW</option><option>NA</option>
+            </select>
+          </div>
+          <div><label for="l-clan">GUILD ID (OPTIONAL)</label><input id="l-clan" inputmode="numeric" placeholder="e.g. 3101807266"></div>
+          <div><button type="submit">▶ Start</button></div>
+        </form>
+        <div class="muted" style="font-size:12px;margin-top:12px">Guild ID khali chhodo to guild join skip hoga (Termux wali same setting). "Start saved accounts" purane saved bots phir se chalata hai.</div>
+      </div>
+      <div class="squads" id="squad-list"></div>
+    </div>
+  </section>
+
+  <!-- GUILD INFO -->
+  <section class="panel" id="p-guild">
+    <div class="card lookup">
+      <form class="form" id="guild-form">
+        <div><label for="g-id">GUILD ID</label><input id="g-id" inputmode="numeric" placeholder="e.g. 3056777765"></div>
+        <div>
+          <label for="g-region">REGION</label>
+          <select id="g-region">
+            <option>IND</option><option>BD</option><option>ME</option><option>ID</option><option>VN</option>
+            <option>TH</option><option>PK</option><option>BR</option><option>RU</option><option>SAC</option>
+            <option>SG</option><option>TW</option><option>NA</option>
+          </select>
+        </div>
+        <div><button type="submit">🔍 Search guild</button></div>
+      </form>
+    </div>
+    <div id="g-result"><div class="card empty">Guild ID dalo aur "Search guild" dabao. Guild ka naam, level, members aur unki details yahan dikhengi.</div></div>
+  </section>
+
+  <!-- LOGS -->
+  <section class="panel" id="p-logs">
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:12px">
+        <div class="seg" id="log-filter">
+          <button class="on" data-f="all">All</button>
+          <button data-f="success">Success</button>
+          <button data-f="warning">Warning</button>
+          <button data-f="error">Error</button>
+        </div>
+        <input id="log-search" placeholder="Search logs…" style="max-width:280px">
+        <span style="flex:1"></span>
+        <button class="danger sm" data-act="logs-clear">Clear logs</button>
+      </div>
+      <div class="logs" id="logs-box"></div>
+      <div class="card" style="margin-top:14px">
+        <h2>Connection check <button class="ghost sm" data-act="diag">▶ Run check</button></h2>
+        <div id="diag-box" class="muted" style="font-size:13px">Bots online nahi aa rahe? "Run check" dabao.</div>
+      </div>
+    </div>
+  </section>
+
+  </main>
+  </div>
+
+  <footer>
+    <span>© TZR PAPA · Guild Glory Bot</span>
+    <a class="tg" href="https://t.me/+kkpG91DKr6wwNGNl" target="_blank" rel="noopener noreferrer">✈ Join our Telegram</a>
+  </footer>
+</div>
+
+<input type="file" id="img-file" accept="image/png,image/jpeg,image/webp" hidden>
+<audio id="m-audio" src="/assets/music.mp3" loop preload="none"></audio>
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => (Number(n) || 0).toLocaleString();
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dur(s){
+  s = Math.max(0, Math.floor(Number(s) || 0));
+  const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+  return (d ? d + 'd ' : '') + h + 'h ' + m + 'm';
+}
+
+let S = { stats: null, teams: [], accounts: [], logFilter: 'all' };
+
+/* ---------- API helper ---------- */
+async function api(url, method = 'GET', body){
+  const opt = { method, cache: 'no-store', headers: { 'Content-Type': 'application/json' } };
+  if (body !== undefined) opt.body = JSON.stringify(body);
+  const r = await fetch(url, opt);
+  let j = {};
+  try { j = await r.json(); } catch (e) { j = { error: 'Bad server response' }; }
+  if (!r.ok || j.ok === false || j.status === 'error')
+    throw new Error(j.error || j.message || r.statusText || 'Request failed');
+  return j;
+}
+
+function toast(msg, type = ''){
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3800);
+}
+function setConn(ok, msg){
+  $('conn').classList.toggle('off', !ok);
+  $('conn-text').textContent = ok ? 'Live' : 'Offline';
+  $('conn').title = msg || '';
+}
+
+/* ---------- clock ---------- */
+const tick = () => $('clock').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+tick(); setInterval(tick, 1000);
+
+/* ---------- tabs ---------- */
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'p-' + id));
+}
+
+/* ---------- start dashboard (no login) ---------- */
+function showApp(){
+  $('app').classList.add('show');
+  loadStats(); loadTeams();
+  setInterval(() => { if (!document.hidden) loadStats(); }, 3000);
+  setInterval(() => { if (!document.hidden) loadTeams(); }, 10000);
+}
+
+/* ---------- loaders ---------- */
+async function loadStats(){
+  try{
+    const s = await api('/api/stats');
+    S.stats = s; S.accounts = s.accounts || [];
+    setConn(true);
+    renderStats(s); renderAccounts(); renderLogs();
+  }catch(e){ setConn(false, e.message); }
+}
+async function loadTeams(){
+  try{
+    const j = await api('/api/teams');
+    S.teams = j.teams || [];
+    renderSquads();
+  }catch(e){}
+}
+
+/* ---------- renderers ---------- */
+function renderStats(s){
+  $('st-accounts').textContent = fmt(s.total_accounts);
+  $('st-online').textContent   = fmt(s.total_online) + ' online';
+  $('st-active').textContent   = fmt(s.total_active_matches);
+  $('st-started').textContent  = fmt(s.total_matches_started);
+  $('st-matchesph').textContent= fmt(s.matches_per_hour) + ' / hr';
+  $('st-exp').textContent      = fmt(s.total_gained_exp);
+  $('st-exph').textContent     = fmt(s.exp_per_hour);
+  $('st-uptime').textContent   = dur(s.uptime);
+
+  $('creating').classList.toggle('show', !!s.creating);
+  if (s.creating){
+    const m = s.create_meta || {};
+    const pct = m.total ? Math.min(100, Math.round((m.done || 0) / m.total * 100)) : 0;
+    $('cr-bar').style.width = pct + '%';
+    const p = (s.create_progress || []).slice(-1)[0];
+    $('creating-msg').textContent = m.stage_text || (p ? (typeof p === 'string' ? p : (p.message || '')) : '');
+  }
+}
+
+function renderAccounts(){
+  const q = $('acc-search').value.trim().toLowerCase();
+  const list = S.accounts.filter(a => {
+    const txt = (String(a.uid || a.account_id || '') + ' ' + (a.nickname || '')).toLowerCase();
+    return !q || txt.includes(q);
+  });
+  $('acc-count').textContent = `(${list.length}/${S.accounts.length})`;
+  if (!list.length){
+    $('acc-rows').innerHTML = `<tr><td colspan="7" class="empty">${S.accounts.length ? 'No match' : 'No accounts yet — add one above or use Launch on Squads tab.'}</td></tr>`;
+    return;
+  }
+  $('acc-rows').innerHTML = list.map(a => {
+    const uid = String(a.uid || a.account_id || '');
+    const paused = !!a.is_paused;
+    const st = paused
+      ? '<span class="badge b-pause">Paused</span>'
+      : `<span class="badge b-run">${esc(a.status || 'Running')}</span>`;
+    return `<tr>
+      <td>${esc(uid)}</td>
+      <td>${esc(a.nickname || '—')}</td>
+      <td>${esc(a.level ?? '—')}</td>
+      <td>${fmt(a.gained_exp)}</td>
+      <td>${fmt(a.matches_played)}</td>
+      <td>${st}</td>
+      <td><div class="acts">
+        <button class="ghost sm" data-act="pause" data-uid="${esc(uid)}">${paused ? 'Resume' : 'Pause'}</button>
+        <button class="ghost sm" data-act="refresh" data-uid="${esc(uid)}">Refresh</button>
+        <button class="ghost sm" data-act="restart" data-uid="${esc(uid)}">Restart</button>
+        <button class="danger sm" data-act="delete" data-uid="${esc(uid)}">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function squadCard(t){
+  const gid  = t.group_id || t.clan_id || '';
+  const ci   = t.clan_info || {};
+  const name = t.clan_name || ci.clan_name || ('Guild ' + (t.clan_id || '?'));
+  const total = (t.uids || []).length || 4;
+  return `<div class="card squad">
+    <h3>${esc(name)}</h3>
+    <div class="meta">ID ${esc(t.clan_id || '—')} · ${esc(t.region || '—')} · ${esc(t.alive_bots ?? 0)}/${esc(total)} alive · up ${dur(t.uptime_seconds)}</div>
+    <div class="kv">
+      <div><span>Glory</span><b>${fmt(t.group_glory || ci.total_glory)}</b></div>
+      <div><span>Weekly</span><b>${fmt(ci.weekly_glory)}</b></div>
+      <div><span>Matches</span><b>${fmt(t.matches_played)}</b></div>
+      <div><span>Active</span><b>${fmt(t.active_matches)}</b></div>
+      <div><span>EXP gained</span><b>${fmt(t.total_gained_exp)}</b></div>
+      <div><span>Members</span><b>${fmt(ci.member_count)}/${fmt(ci.capacity || 55)}</b></div>
+    </div>
+    <div class="acts">
+      <button class="ghost sm" data-act="clan-refresh" data-clan="${esc(t.clan_id || '')}" data-region="${esc(t.region || 'BD')}">Refresh guild</button>
+      <button class="ghost sm" data-act="open-guild" data-clan="${esc(t.clan_id || '')}" data-region="${esc(t.region || 'BD')}">View guild</button>
+      <button class="danger sm" data-act="team-delete" data-gid="${esc(gid)}">Delete squad</button>
+    </div>
+  </div>`;
+}
+function renderSquads(){
+  $('squad-list').innerHTML = S.teams.map(squadCard).join('') ||
+    '<div class="card empty">No squads yet. Launch bots above.</div>';
+  $('ov-squads').innerHTML = S.teams.slice(0, 4).map(squadCard).join('') ||
+    '<div class="empty">No squads yet</div>';
+}
+
+function normLog(x){
+  let level = 'info', time = '', message = '';
+  if (typeof x === 'string'){ message = x; }
+  else {
+    time = x.time || x.timestamp || '';
+    message = x.message || x.msg || JSON.stringify(x);
+    level = String(x.level || 'info').toLowerCase();
+  }
+  if (/warn/.test(level)) level = 'warning';
+  else if (/err|fail/.test(level)) level = 'error';
+  else if (/ok|success|done/.test(level)) level = 'success';
+  else level = 'info';
+  return { level, time, message };
+}
+const logRow = l => `<div class="log ${l.level}">${l.time ? `<span class="t">${esc(l.time)}</span>` : ''}${esc(l.message)}</div>`;
+
+function renderLogs(){
+  const all = ((S.stats && S.stats.logs) || []).map(normLog);
+  const ov = $('ov-logs');
+  const nb1 = ov.scrollHeight - ov.scrollTop - ov.clientHeight < 60;
+  ov.innerHTML = all.slice(-40).map(logRow).join('') || '<div class="empty">No logs yet</div>';
+  if (nb1) ov.scrollTop = ov.scrollHeight;
+
+  const q = $('log-search').value.trim().toLowerCase();
+  const filtered = all.filter(l =>
+    (S.logFilter === 'all' || l.level === S.logFilter) &&
+    (!q || l.message.toLowerCase().includes(q)));
+  const box = $('logs-box');
+  const nb2 = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML = filtered.slice(-300).map(logRow).join('') || '<div class="empty">No logs match</div>';
+  if (nb2) box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- actions ---------- */
+document.addEventListener('click', async e => {
+  const tg = e.target.closest('[data-tab-go],[data-act],[data-f],[data-tab]');
+  if (!tg) return;
+  if (tg.dataset.tab){ showTab(tg.dataset.tab); return; }
+  if (tg.dataset.tabGo){ showTab(tg.dataset.tabGo); return; }
+  if (tg.dataset.f){
+    S.logFilter = tg.dataset.f;
+    document.querySelectorAll('#log-filter button').forEach(b => b.classList.toggle('on', b === tg));
+    renderLogs(); return;
+  }
+  const act = tg.dataset.act, d = tg.dataset;
+  try{
+    switch (act){
+      case 'pause': {
+        const j = await api('/api/account/pause', 'POST', { uid: d.uid });
+        toast((j.is_paused ? 'Paused ' : 'Resumed ') + d.uid, 'ok'); break;
+      }
+      case 'refresh':
+        await api('/api/account/refresh', 'POST', { uid: d.uid });
+        toast('Refresh requested · ' + d.uid, 'ok'); break;
+      case 'restart':
+        await api('/api/account/restart', 'POST', { uid: d.uid });
+        toast('Restart requested · ' + d.uid, 'ok'); break;
+      case 'delete':
+        if (!confirm('Delete account ' + d.uid + '?')) return;
+        await api('/api/account/delete', 'POST', { uid: d.uid });
+        toast('Deleted ' + d.uid, 'ok'); break;
+      case 'pause-all':
+        if (!confirm('Pause / resume all accounts?')) return;
+        await api('/api/account/pause_all', 'POST', {});
+        toast('Toggled all accounts', 'ok'); break;
+      case 'clan-refresh':
+        await api(`/api/clan/info?clan_id=${encodeURIComponent(d.clan)}&region=${encodeURIComponent(d.region)}&refresh=1`);
+        toast('Guild info refreshed', 'ok'); loadTeams(); break;
+      case 'team-delete':
+        if (!confirm('Delete this squad?')) return;
+        await api('/api/team/delete', 'POST', { group_id: d.gid });
+        toast('Squad deleted', 'ok'); loadTeams(); break;
+      case 'logs-clear':
+        if (!confirm('Clear all logs?')) return;
+        await api('/api/logs/clear', 'POST', {});
+        toast('Logs cleared', 'ok'); break;
+    }
+    loadStats();
+  }catch(err){ toast(err.message, 'err'); }
+});
+
+$('add-form').onsubmit = async e => {
+  e.preventDefault();
+  const uid = $('a-uid').value.trim(), password = $('a-pass').value;
+  if (!uid || !password) return toast('UID and password required', 'err');
+  try{
+    const j = await api('/api/account/add', 'POST', { uid, password });
+    toast(j.message || 'Account added — connecting shortly', 'ok');
+    $('a-uid').value = ''; $('a-pass').value = '';
+    setTimeout(loadStats, 800);
+  }catch(err){ toast(err.message, 'err'); }
+};
+
+$('launch-form').onsubmit = async e => {
+  e.preventDefault();
+  const mode = $('l-mode').value, region = $('l-region').value, clan_id = $('l-clan').value.trim();
+  if (mode !== 'existing' && clan_id && !/^\d+$/.test(clan_id)) return toast('Guild ID sirf numbers ka hona chahiye', 'err');
+  try{
+    const j = await api('/api/launch', 'POST', { mode, region, clan_id });
+    toast(j.msg || 'Started', 'ok');
+    setTimeout(() => { loadStats(); loadTeams(); }, 1000);
+  }catch(err){ toast(err.message, 'err'); }
+};
+
+$('acc-search').oninput = renderAccounts;
+$('log-search').oninput = renderLogs;
+
+/* ---------- guild info ---------- */
+let G = { id: '', region: 'IND', data: null };
+const avColor = uid => `hsl(${(parseInt(String(uid).slice(-3), 10) || 0) % 360} 65% 45%)`;
+const initial = s => (String(s || '?').replace(/[^\p{L}\p{N}]/gu, '').charAt(0) || '?').toUpperCase();
+
+function ourUids(){
+  const set = new Set();
+  S.teams.forEach(t => (t.uids || []).forEach(u => set.add(String(u))));
+  S.accounts.forEach(a => set.add(String(a.uid || a.account_id || '')));
+  return set;
+}
+
+async function loadGuild(force){
+  const id = $('g-id').value.trim();
+  G.region = $('g-region').value;
+  if (!/^\d+$/.test(id)) return toast('Guild ID sirf numbers ka hona chahiye', 'err');
+  G.id = id;
+  localStorage.setItem('tzr_last_guild', id);
+  localStorage.setItem('tzr_last_region', G.region);
+  $('g-result').innerHTML = '<div class="card empty">⏳ Guild load ho raha hai…</div>';
+  try{
+    const j = await api(`/api/guild/lookup?clan_id=${encodeURIComponent(id)}&region=${encodeURIComponent(G.region)}&refresh=${force ? 1 : 0}`);
+    G.data = j;
+    renderGuild(j);
+  }catch(err){
+    $('g-result').innerHTML = `<div class="card empty">❌ ${esc(err.message)}</div>`;
+  }
+}
+
+function renderGuild(j){
+  const g = j.guild || {}, members = j.members || [];
+  const name = g.clan_name || ('Guild ' + G.id);
+  const ours = ourUids();
+  const ourCount = members.filter(m => ours.has(String(m.uid))).length;
+  const cap = fmt(g.capacity || 55), mc = fmt(g.member_count ?? members.length);
+  const when = new Date((j.fetched_at || Date.now() / 1000) * 1000).toLocaleTimeString();
+  $('g-result').innerHTML = `
+    <div class="card ghero">
+      <div class="gtop">
+        <div class="gav" style="background:${avColor(G.id)}">${g.image ? `<img class="gimg" src="${esc(g.image)}" alt="">` : esc(initial(name))}<button class="cam" data-act="img-guild" data-id="${esc(G.id)}" title="Guild image set karo">✎</button><span class="glv">LV ${esc(g.level ?? '—')}</span></div>
+        <div class="ginfo">
+          <h2 class="gname">${esc(name)}</h2>
+          <div class="gmeta">ID ${esc(G.id)} · ${esc(g.region || G.region)} · ${mc}/${cap} members · updated ${esc(when)}</div>
+          ${g.slogan ? `<div class="gslogan">“${esc(g.slogan)}”</div>` : ''}
+        </div>
+        <div class="acts">
+          ${g.image ? `<button class="ghost sm" data-act="img-del" data-kind="guild" data-id="${esc(G.id)}">Remove image</button>` : ''}
+          <button class="ghost sm" data-act="guild-refresh">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="gstats">
+        <div><span>Total glory</span><b>${fmt(g.total_glory)}</b></div>
+        <div><span>Weekly glory</span><b>${fmt(g.weekly_glory)}</b></div>
+        <div><span>Members</span><b>${mc}/${cap}</b></div>
+        <div><span>Our bots here</span><b>${fmt(ourCount)}</b></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Members <span class="muted">(${members.length})</span></h2>
+      ${members.length ? `<div class="mgrid">${members.map(m => {
+        const uid = String(m.uid), isCap = String(g.captain_uid || '') === uid, isBot = !!m.is_bot;
+        const nick = m.nickname || ('Player ' + uid.slice(-4));
+        return `<div class="mcard ${isBot ? 'bot' : ''} ${isCap ? 'cap' : ''}">
+          <div class="mav" data-act="img-player" data-id="${esc(uid)}" title="Image set karo" style="background:${avColor(uid)}">${m.image ? `<img class="mimg" src="${esc(m.image)}" alt="">` : esc(initial(nick))}</div>
+          <div class="mi"><b>${esc(nick)}</b><span class="muid">UID ${esc(uid)}</span></div>
+          <div class="ml">
+            <span class="lvl">Lv ${esc(m.level || '—')}</span>
+            ${isCap ? '<span class="role">LEADER</span>' : ''}
+            ${isBot ? '<span class="role bot">OUR BOT</span>' : ''}
+          </div>
+          <div class="mglory"><b>${fmt(m.weekly_glory)}</b>weekly</div>
+        </div>`;}).join('')}</div>`
+      : '<div class="empty">Members ki list abhi nahi mili. Refresh karo ya thodi der baad try karo.</div>'}
+    </div>`;
+}
+
+$('guild-form').onsubmit = e => { e.preventDefault(); loadGuild(false); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act="guild-refresh"],[data-act="open-guild"]');
+  if (!b) return;
+  if (b.dataset.act === 'guild-refresh') return loadGuild(true);
+  // open-guild from a squad card
+  $('g-id').value = b.dataset.clan || '';
+  if (b.dataset.region) $('g-region').value = b.dataset.region;
+  showTab('guild');
+  loadGuild(false);
+});
+(function(){
+  const id = localStorage.getItem('tzr_last_guild');
+  if (id) $('g-id').value = id;
+  const rg = localStorage.getItem('tzr_last_region');
+  if (rg) $('g-region').value = rg;
+})();
+
+showApp();
+
+/* ---------- image upload (guild + player) ---------- */
+let imgTarget = null;
+function resizeImage(file){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onerror = rej;
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const SZ = 256, c = document.createElement('canvas');
+        c.width = c.height = SZ;
+        const x = c.getContext('2d');
+        const k = Math.max(SZ / im.width, SZ / im.height);
+        const w = im.width * k, hh = im.height * k;
+        x.drawImage(im, (SZ - w) / 2, (SZ - hh) / 2, w, hh);
+        res(c.toDataURL('image/png'));
+      };
+      im.onerror = rej;
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act="img-guild"],[data-act="img-player"],[data-act="img-del"]');
+  if (!b) return;
+  e.stopPropagation();
+  const act = b.dataset.act;
+  if (act === 'img-del'){
+    if (!confirm('Ye image remove karni hai?')) return;
+    try{ await api('/api/image/delete', 'POST', { kind: b.dataset.kind, id: b.dataset.id }); toast('Image removed', 'ok'); loadGuild(false); }
+    catch(err){ toast(err.message, 'err'); }
+    return;
+  }
+  imgTarget = { kind: act === 'img-guild' ? 'guild' : 'player', id: b.dataset.id || G.id };
+  $('img-file').click();
+}, true);
+$('img-file').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f || !imgTarget) return;
+  if (!/^image\//.test(f.type)) return toast('Sirf image file chuno', 'err');
+  try{
+    const data = await resizeImage(f);
+    await api('/api/image/upload', 'POST', { kind: imgTarget.kind, id: imgTarget.id, data });
+    toast('Image save ho gayi', 'ok');
+    loadGuild(false);
+  }catch(err){ toast(err.message, 'err'); }
+};
+
+/* ---------- connection diagnostics ---------- */
+async function runDiag(){
+  $('diag-box').innerHTML = '<span class="muted">⏳ Check ho raha hai…</span>';
+  try{
+    const d = await api('/api/diag');
+    const rows = d.checks.map(c => `<div class="log ${c.ok ? 'success' : 'error'}">${c.ok ? '✔' : '✖'} ${esc(c.name)} <span class="t">${esc(c.host)}</span> — ${esc(c.info)}</div>`).join('');
+    const acc = d.accounts.length
+      ? d.accounts.map(a => `<div class="log info">${esc(a.nickname || a.uid)} · UID ${esc(a.uid)} · ${esc(a.paused ? 'Paused' : (a.status || '—'))}</div>`).join('')
+      : '<div class="log warning">Koi account loaded nahi hai</div>';
+    $('diag-box').innerHTML = `<div class="logs" style="height:auto;max-height:340px">${rows}<div class="log info">Workers running: ${d.workers_running}/${d.workers_total}</div>${acc}</div><div class="muted" style="font-size:12px;margin-top:8px">${esc(d.hint)}</div>`;
+  }catch(err){ $('diag-box').innerHTML = `<span style="color:#fda4af">❌ ${esc(err.message)}</span>`; }
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-act="diag"]')) runDiag();
+});
+
+/* ---------- music (tap to toggle; browsers need a click first) ---------- */
+(function(){
+  const a = $('m-audio'), b = $('m-btn');
+  a.volume = 0.5;
+  const ui = () => { b.classList.toggle('on', !a.paused); b.title = a.paused ? 'Play music' : 'Pause music'; b.textContent = a.paused ? '♪' : '❚❚'; };
+  a.onplay = ui; a.onpause = ui;
+  b.onclick = () => { a.paused ? a.play().catch(() => toast('Tap again to start music', 'err')) : a.pause(); };
+})();
+
+</script>
+</body>
+</html>
