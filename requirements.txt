@@ -1,9 +1,0 @@
-aiohttp
-requests
-urllib3
-httpx
-pycryptodome
-google-play-scraper
-protobuf-decoder
-colorama
-protobuf==7.35.1
