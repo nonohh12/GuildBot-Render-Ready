@@ -1,0 +1,103 @@
+{
+  "3057260181": {
+    "initial_total_glory": 1348,
+    "initial_weekly_glory": 0,
+    "started_at": 1796314254.1707747,
+    "history": [
+      {
+        "t": 1796314254,
+        "time": "21:41",
+        "total_glory": 0,
+        "weekly_glory": 0,
+        "weekly_gained": 0,
+        "total_gained": 0
+      },
+      {
+        "t": 1796314299,
+        "time": "21:41",
+        "total_glory": 1348,
+        "weekly_glory": 1348,
+        "weekly_gained": 1348,
+        "total_gained": 0
+      },
+      {
+        "t": 1796314327,
+        "time": "21:42",
+        "total_glory": 1776,
+        "weekly_glory": 1776,
+        "weekly_gained": 1776,
+        "total_gained": 428
+      },
+      {
+        "t": 1796314381,
+        "time": "21:43",
+        "total_glory": 2174,
+        "weekly_glory": 2174,
+        "weekly_gained": 2174,
+        "total_gained": 826
+      },
+      {
+        "t": 1796314428,
+        "time": "21:43",
+        "total_glory": 2174,
+        "weekly_glory": 2174,
+        "weekly_gained": 2174,
+        "total_gained": 826
+      },
+      {
+        "t": 1796314503,
+        "time": "21:45",
+        "total_glory": 2174,
+        "weekly_glory": 2174,
+        "weekly_gained": 2174,
+        "total_gained": 826
+      },
+      {
+        "t": 1796314549,
+        "time": "21:45",
+        "total_glory": 2174,
+        "weekly_glory": 2174,
+        "weekly_gained": 2174,
+        "total_gained": 826
+      },
+      {
+        "t": 1796314601,
+        "time": "21:46",
+        "total_glory": 2174,
+        "weekly_glory": 2174,
+        "weekly_gained": 2174,
+        "total_gained": 826
+      },
+      {
+        "t": 1796314669,
+        "time": "21:47",
+        "total_glory": 2174,
+        "weekly_glory": 2174,
+        "weekly_gained": 2174,
+        "total_gained": 826
+      },
+      {
+        "t": 1796314778,
+        "time": "21:49",
+        "total_glory": 2174,
+        "weekly_glory": 2174,
+        "weekly_gained": 2174,
+        "total_gained": 826
+      }
+    ],
+    "last_info": {
+      "clan_id": "3057260181",
+      "clan_name": "JUST_TEST\u2075\u00b2",
+      "captain_uid": 19283276642,
+      "level": 1,
+      "capacity": 20,
+      "member_count": 10,
+      "slogan": "Welcome!",
+      "region": "IND",
+      "honor_points": 202649,
+      "total_glory": 2174,
+      "weekly_glory": 2174,
+      "next_reward_at": 1796596200
+    }
+  }
+}
